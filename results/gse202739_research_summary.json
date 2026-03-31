@@ -1,0 +1,132 @@
+{
+  "抗病等级标准_选用方案": {
+    "方案": "纯无监督",
+    "说明": "主标准以 risk_unsup / tier_paper 为准：由 DeepCluster 的无监督簇中心排序（不使用任何标签与 marker）映射为低/中/高。risk_tertile 仅作为辅助对照列，用于展示基于 marker proxy 的均衡分层。",
+    "主结果列": [
+      "risk_unsup",
+      "tier_paper"
+    ],
+    "补充分析列": [
+      "cluster",
+      "risk_tertile",
+      "tier_aux_marker_tertile",
+      "marker_score"
+    ]
+  },
+  "研究内容与代码模块对应": {
+    "抗病关键指标筛选": "LearnableMask（DiseaseResistanceModel.masks）+ 训练后 mask_weights；关键维度索引可由 model.get_key_indicators() 获取",
+    "五生物学层级（工程代理）": "单细胞矩阵上选取 top 150 方差基因并均分为 5 路张量 level_0..level_4，对应课题中个体/器官/组织/细胞/分子多源多层级思路的数据代理",
+    "层级特征提取": "每路 Encoder（DiseaseResistanceModel.encoders）",
+    "跨层级融合": "EfficientTensorFusion（DiseaseResistanceModel.tensor_fusion）",
+    "养殖环境不变性_域对抗": "GradientReversalLayer + DomainDiscriminator；本次 lambda_domain=0.2，伪域数 domain_k=4。domain_k=0 或 --no_domain_adapt 时无域对抗损失。",
+    "抗病力低_中_高三等级": "DeepCluster(num_clusters=3) DEC 训练；CSV 中 risk_unsup / tier_paper 为纯无监督主标准；risk_tertile 为辅助对照（marker proxy 三等分）"
+  },
+  "范式说明": {
+    "任务": "无监督深度聚类为主（训练阶段不使用数据集自带的 resistance/疾病标签）",
+    "多模态输入": "将单细胞基因表达按 top 方差基因切分为 n_levels 路特征，经可学习 mask、层级编码器与张量融合后进入深度聚类头；可选伪域标签用于域对抗（domain_k>0）或关闭（domain_k=0）",
+    "三档抗病力_主结论推荐列": "results 主 CSV 中的 risk_unsup 或 tier_paper（二者相同）；由 DeepCluster 簇中心排序得到，不依赖标签与 marker；risk_tertile 仅为辅助对照列。",
+    "深度聚类硬分配": "列 cluster、risk：网络 DEC 风格软分配经 argmax 的离散簇及纯无监督低/中/高映射；若簇极度不均衡，应在文中如实描述。",
+    "kmeans3_后处理": "优先在 cluster_encoded 上 KMeans(k=3)，失败则尝试 emb+marker、1D marker；仍失败则与 risk_tertile 一致的 marker 三等分（见 kmeans3_postprocess_route）。"
+  },
+  "本次运行": {
+    "device": "cuda",
+    "hyperparams": {
+      "batch_size": 128,
+      "data_dir": "E:\\ChickenResistanceProject\\data\\GSE202739",
+      "deep_cluster_temperature": 4.0,
+      "domain_k": 4,
+      "epochs": 35,
+      "kmeans3_balance_weight": 1.0,
+      "kmeans3_min_frac": 0.08,
+      "kmeans3_trials": 15,
+      "lambda_balance": 0.3,
+      "lambda_cluster": 1.0,
+      "lambda_domain": 0.2,
+      "lr": 0.0001,
+      "max_cells": 8000,
+      "n_genes": 150,
+      "n_levels": 5,
+      "no_domain_adapt": false,
+      "patience": 15,
+      "research_summary_path": "results/gse202739_research_summary.json",
+      "results_test_path": "results/gse202739_cluster_test.csv",
+      "results_val_path": "results/gse202739_cluster_val.csv",
+      "save_path": "models/gse202739_best_cluster.pth",
+      "seed": 42,
+      "test_size": 0.2,
+      "val_size": 0.2,
+      "weight_decay": 1e-05
+    }
+  },
+  "deep_cluster_eval": {
+    "val": {
+      "cluster_size": {
+        "0": 43,
+        "1": 1542,
+        "2": 15
+      },
+      "silhouette": 0.9111350774765015
+    },
+    "test": {
+      "cluster_size": {
+        "0": 31,
+        "1": 1557,
+        "2": 12
+      },
+      "silhouette": 0.9012725949287415
+    }
+  },
+  "risk_tertile_counts": {
+    "val": {
+      "低": 533,
+      "中": 533,
+      "高": 534
+    },
+    "test": {
+      "低": 533,
+      "中": 533,
+      "高": 534
+    }
+  },
+  "kmeans3_postprocess": {
+    "val": {
+      "split": "val",
+      "kmeans3_postprocess_route": "marker_tertile_equal_thirds",
+      "used_marker_tertile_fallback": true,
+      "min_frac_final": 0.3331249999999792,
+      "cluster_size": {
+        "0": 533,
+        "1": 533,
+        "2": 534
+      },
+      "risk_counts": {
+        "低": 533,
+        "中": 533,
+        "高": 534
+      }
+    },
+    "test": {
+      "split": "test",
+      "kmeans3_postprocess_route": "marker_tertile_equal_thirds",
+      "used_marker_tertile_fallback": true,
+      "min_frac_final": 0.3331249999999792,
+      "cluster_size": {
+        "0": 533,
+        "1": 533,
+        "2": 534
+      },
+      "risk_counts": {
+        "低": 533,
+        "中": 533,
+        "高": 534
+      }
+    }
+  },
+  "输出文件": {
+    "main_val": "results/gse202739_cluster_val.csv",
+    "main_test": "results/gse202739_cluster_test.csv",
+    "kmeans3_val": "results/gse202739_cluster_val_kmeans3.csv",
+    "kmeans3_test": "results/gse202739_cluster_test_kmeans3.csv",
+    "checkpoint": "models/gse202739_best_cluster.pth"
+  }
+}

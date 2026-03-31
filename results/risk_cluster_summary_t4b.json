@@ -1,0 +1,116 @@
+{
+  "risk_standard": {
+    "scheme": "pure_unsupervised",
+    "primary_columns": [
+      "risk_unsup",
+      "tier_paper"
+    ],
+    "aux_columns": [
+      "cluster",
+      "risk_tertile",
+      "tier_aux_marker_tertile",
+      "marker_score"
+    ]
+  },
+  "run": {
+    "device": "cuda",
+    "hyperparams": {
+      "batch_size": 128,
+      "data_dir": "E:\\ChickenResistanceProject\\data\\GSE202739",
+      "deep_cluster_temperature": 4.0,
+      "domain_k": 4,
+      "epochs": 40,
+      "kmeans3_balance_weight": 1.0,
+      "kmeans3_min_frac": 0.08,
+      "kmeans3_trials": 15,
+      "lambda_balance": 0.3,
+      "lambda_cluster": 1.0,
+      "lambda_domain": 0.2,
+      "lr": 0.0001,
+      "max_cells": 8000,
+      "n_genes": 150,
+      "n_levels": 5,
+      "no_domain_adapt": false,
+      "patience": 15,
+      "research_summary_path": "results/risk_cluster_summary_t4b.json",
+      "results_test_path": "results/risk_cluster_test_t4b.csv",
+      "results_val_path": "results/risk_cluster_val_t4b.csv",
+      "save_path": "models/risk_cluster_best_t4b.pth",
+      "seed": 42,
+      "test_size": 0.2,
+      "val_size": 0.2,
+      "weight_decay": 1e-05
+    }
+  },
+  "deep_cluster_eval": {
+    "val": {
+      "cluster_size": {
+        "0": 43,
+        "1": 1542,
+        "2": 15
+      },
+      "silhouette": 0.9111350774765015
+    },
+    "test": {
+      "cluster_size": {
+        "0": 31,
+        "1": 1557,
+        "2": 12
+      },
+      "silhouette": 0.9012725949287415
+    }
+  },
+  "risk_tertile_counts": {
+    "val": {
+      "low": 533,
+      "mid": 533,
+      "high": 534
+    },
+    "test": {
+      "low": 533,
+      "mid": 533,
+      "high": 534
+    }
+  },
+  "kmeans3_postprocess": {
+    "val": {
+      "split": "val",
+      "kmeans3_postprocess_route": "marker_tertile_equal_thirds",
+      "used_marker_tertile_fallback": true,
+      "min_frac_final": 0.3331249999999792,
+      "cluster_size": {
+        "0": 533,
+        "1": 533,
+        "2": 534
+      },
+      "risk_counts": {
+        "low": 533,
+        "mid": 533,
+        "high": 534
+      }
+    },
+    "test": {
+      "split": "test",
+      "kmeans3_postprocess_route": "marker_tertile_equal_thirds",
+      "used_marker_tertile_fallback": true,
+      "min_frac_final": 0.3331249999999792,
+      "cluster_size": {
+        "0": 533,
+        "1": 533,
+        "2": 534
+      },
+      "risk_counts": {
+        "low": 533,
+        "mid": 533,
+        "high": 534
+      }
+    }
+  },
+  "output_files": {
+    "main_val": "results/risk_cluster_val_t4b.csv",
+    "main_test": "results/risk_cluster_test_t4b.csv",
+    "kmeans3_val": "results/risk_cluster_val_t4b_kmeans3.csv",
+    "kmeans3_test": "results/risk_cluster_test_t4b_kmeans3.csv",
+    "checkpoint": "models/risk_cluster_best_t4b.pth"
+  }
+}
